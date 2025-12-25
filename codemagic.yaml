@@ -1,0 +1,13 @@
+workflows:
+  android-build:
+    name: Android Debug Build
+    instance_type: mac_mini_m1
+    environment:
+      vars:
+        ANDROID_COMPILE_SDK: "34"
+        ANDROID_BUILD_TOOLS: "34.0.0"
+    scripts:
+      - name: Build Debug APK
+        script: ./gradlew assembleDebug --no-daemon
+    artifacts:
+      - app/build/outputs/apk/**/*.apk

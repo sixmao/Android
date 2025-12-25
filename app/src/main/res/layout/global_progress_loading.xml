@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="100dp"
+    android:gravity="center"
+    android:layout_height="100dp"
+    android:background="#666666"
+    android:orientation="vertical" >
+
+    <ProgressBar
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:theme="@style/GlobalProgressDialog"
+        android:layout_gravity="center_horizontal"  />
+
+    <TextView
+        android:id="@+id/tv_jiazai"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="加载中"
+        android:textColor="@android:color/white" />
+</LinearLayout>

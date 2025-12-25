@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.home.MainActivity">
+
+    <!-- 使用自定义的 FullScreenVideoView -->
+    <com.fintek.mx.durian.ui.home.FullScreenVideoView
+        android:id="@+id/video_background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"/>
+
+    <!-- 覆盖在视频上的内容 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="20dp"
+        android:background="@android:color/transparent">
+
+        <!-- 重启提示信息 -->
+        <TextView
+            android:id="@+id/tv_restart_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="18sp"
+            android:textColor="#2196F3"
+            android:layout_centerInParent="true"
+            android:visibility="gone" />
+
+        <!-- 原有的布局内容保持不变 -->
+        <LinearLayout
+            android:background="@drawable/shape_jvxing_deittext"
+            android:layout_marginTop="230dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:textSize="14sp"
+                android:textColor="#333333"
+                android:text="  + "
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+
+            <EditText
+                android:maxLength="2"
+                android:inputType="number"
+                android:id="@+id/et_qvhao"
+                android:background="@null"
+                android:textColor="#333333"
+                android:textSize="14sp"
+                android:layout_width="30dp"
+                android:layout_height="wrap_content"/>
+
+            <TextView
+                android:textSize="14sp"
+                android:textColor="#333333"
+                android:text=" - "
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+
+            <EditText
+                android:inputType="number"
+                android:maxLength="11"
+                android:gravity="center_vertical"
+                android:textColor="#333333"
+                android:id="@+id/et_login_phone"
+                android:paddingLeft="10dp"
+                android:paddingRight="40dp"
+                android:hint="请输入手机号"
+                android:textSize="14sp"
+                android:background="@null"
+                android:textColorHint="#333333"
+                android:drawablePadding="10dp"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:background="@drawable/shape_jvxing_deittext"
+            android:layout_marginTop="20dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <EditText
+                android:maxLength="6"
+                android:gravity="center_vertical"
+                android:textColor="#333333"
+                android:inputType="textPassword"
+                android:id="@+id/et_login_yy"
+                android:paddingLeft="10dp"
+                android:paddingRight="40dp"
+                android:hint="请输入6位房间号"
+                android:textSize="14sp"
+                android:background="@null"
+                android:textColorHint="#333333"
+                android:drawablePadding="10dp"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"/>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/bt_login"
+            android:textColor="#ffffff"
+            android:textSize="20sp"
+            android:text="登录"
+            android:background="@drawable/selector_login_btn"
+            android:layout_marginTop="28dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_marginLeft="38dp"
+    android:layout_marginRight="38dp"
+    android:layout_gravity="center"
+    android:background="@drawable/shape_jvxing_dialog"
+    android:layout_height="158dp">
+
+    <TextView
+        android:id="@+id/tv_bsedialog_title"
+        android:layout_marginTop="20dp"
+        android:gravity="center_horizontal"
+        android:textSize="18sp"
+        android:textColor="#333333"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""/>
+
+    <TextView
+        android:id="@+id/tv_bsedialog_des"
+        android:layout_below="@+id/tv_bsedialog_title"
+        android:layout_marginTop="20dp"
+        android:gravity="center_horizontal"
+        android:textSize="14sp"
+        android:textColor="#788597"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""/>
+
+
+
+    <View
+        android:id="@+id/view_basedialog"
+        android:layout_alignParentBottom="true"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="52dp"
+        android:background="#EBEFF1"/>
+
+    <LinearLayout
+        android:layout_alignParentBottom="true"
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="51dp">
+        <TextView
+            android:id="@+id/tv_bsedialog_cancel"
+            android:gravity="center"
+            android:text="取消"
+            android:textColor="#333333"
+            android:textSize="17sp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="match_parent"/>
+
+        <View
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="#EBEFF1"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"/>
+        <TextView
+            android:id="@+id/tv_bsedialog_ok"
+            android:gravity="center"
+            android:text="确定"
+            android:textColor="#166FCF"
+            android:textSize="17sp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"/>
+
+    </LinearLayout>
+
+</RelativeLayout>

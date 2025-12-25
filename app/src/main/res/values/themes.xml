@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Market" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="ZongheAppTheme" parent="MyAppTheme">
+        <item name="colorPrimary">@color/white</item>
+        <item name="colorPrimaryDark">@color/white</item>
+        <item name="colorAccent">@color/reee</item>
+        <item name="android:listDivider">@color/comDivider</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:textColor">@color/textPrimary</item>
+        <!-- 溢出菜单图标颜色-->
+        <item name="colorControlNormal">@android:color/white</item>
+    </style>
+
+    <style name="MyAppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryDark">@color/purple_700</item>
+        <item name="colorAccent">@color/white</item>
+    </style>
+
+    <style name="MyAppTheme.FullScreen">
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <style name="basedialogstyle" parent="@android:style/Theme.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <!--//设置dialog的背景，此处为系统给定的透明值 -->
+        <item name="android:windowFrame">@null</item>
+        <!--//Dialog的windowFrame框为无 -->
+        <item name="android:windowNoTitle">true</item>　　　　　　　　 <!--//是否显示标题-->
+        <item name="android:windowIsFloating">true</item>
+        <!--//是否浮现在activity之上 -->
+        <item name="android:windowIsTranslucent">false</item>
+        <!--//是否半透明 -->
+        <item name="android:windowContentOverlay">@null</item>
+        <!--//是否有覆盖 -->
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <!--//设置Activity出现方式 -->
+        <item name="android:backgroundDimEnabled">true</item>
+        <!--//背景是否模糊显示 -->
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+
+    <style name="BaseDialogTheme">
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+
+    <!-- 自定义对话框样式 -->
+    <style name="CustomDialog">
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    <style name="mydialog" parent="@android:style/Theme.Dialog">
+        <!-- 去掉边框-->
+        <item name="android:windowFrame">@null</item>
+        <!-- 悬浮-->
+        <item name="android:windowIsFloating">true</item>
+        <!-- 半透明-->
+        <item name="android:windowIsTranslucent">false</item>
+        <!-- 不需要标题-->
+        <item name="android:windowNoTitle">true</item>
+        <!-- 背景透明-->
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <!-- 允许模糊-->
+        <item name="android:backgroundDimEnabled">true</item>
+        <!-- 全屏幕-->
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <style name="GlobalProgressDialog" parent="mydialog">
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="colorAccent">@android:color/white</item>
+    </style>
+</resources>

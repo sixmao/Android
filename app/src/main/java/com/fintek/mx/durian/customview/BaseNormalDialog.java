@@ -1,0 +1,108 @@
+package com.fintek.mx.durian.customview;
+
+import android.content.Context;
+import android.os.Bundle;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+
+import com.fintek.mx.durian.R;
+import com.fintek.mx.durian.base.MyApp;
+import com.fintek.mx.durian.utils.Autil;
+
+
+public class BaseNormalDialog extends AlertDialog {
+
+    private Context mContext;
+    private String title;
+    private String des;
+
+    public BaseNormalDialog(Context context,String title,String des) {
+        super(context, R.style.basedialogstyle);
+        this.mContext = context;
+        this.title=title;
+        this.des=des;
+    }
+
+    public BaseNormalDialog(Context context,String title,String des, boolean cancelable, OnCancelListener cancelListener) {
+        super(context, cancelable, cancelListener);
+        this.mContext = context;
+        this.title=title;
+        this.des=des;
+    }
+
+    public BaseNormalDialog(Context context, int themeResId,String title,String des) {
+        super(context, themeResId);
+        this.mContext = context;
+        this.title=title;
+        this.des=des;
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        System.out.println("-->--点击退出onCreate");
+        View view = LayoutInflater.from(MyApp.getContext()).inflate(R.layout.basedialog, null);
+        TextView tv_bsedialog_title = view.findViewById(R.id.tv_bsedialog_title);
+        TextView tv_bsedialog_des = view.findViewById(R.id.tv_bsedialog_des);
+        TextView tv_bsedialog_cancel = view.findViewById(R.id.tv_bsedialog_cancel);
+        TextView tv_bsedialog_ok = view.findViewById(R.id.tv_bsedialog_ok);
+        tv_bsedialog_title.setText(title);
+        tv_bsedialog_des.setText(des);
+        tv_bsedialog_cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dismiss();
+            }
+        });
+
+        tv_bsedialog_ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (listener!=null) {
+                    listener.OnListener();
+                }
+            }
+        });
+        setContentView(view);
+//        show();
+    }
+
+
+    @Override
+    public void show() {
+        super.show();
+        System.out.println("-->--点击退出show");
+
+        WindowManager.LayoutParams layoutParams = getWindow().getAttributes();
+        layoutParams.gravity = Gravity.CENTER;
+        DisplayMetrics dm = mContext.getResources().getDisplayMetrics();
+        int screenheight = dm.heightPixels;
+        int screenwidth = dm.widthPixels;
+        layoutParams.height = Autil.dip2px(mContext, 158);
+//        layoutParams.width = screenwidth - Autil.dip2px(mContext, 75);
+//        getWindow().addFlags(FLAG_BLUR_BEHIND);
+        getWindow().setAttributes(layoutParams);
+    }
+
+
+    // 定义一个接口
+    public interface  onListener{
+        void OnListener();
+    }
+    /**
+     *定义一个变量储存数据
+     */
+    private onListener listener;
+    /**
+     *提供公共的方法,并且初始化接口类型的数据
+     */
+    public void setListener( onListener listener){
+        this.listener = listener;
+    }
+}

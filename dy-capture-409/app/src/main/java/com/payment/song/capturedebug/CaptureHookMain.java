@@ -60,6 +60,14 @@ public class CaptureHookMain implements IXposedHookLoadPackage {
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {
+        // 入口哨兵：只要 LSPosed 调用到这里，logcat 必有输出。
+        // 之前 dycapture=0 且零日志，就是因为从未进到这里，无法区分
+        // "LSPosed 没注入" 与 "注入了但入口抛异常"，先打这一行把两者分开。
+        CaptureLog.i("ENTER handleLoadPackage pkg=" + lpparam.packageName
+                + " proc=" + lpparam.processName
+                + " sdk=" + android.os.Build.VERSION.SDK_INT
+                + " abi=" + (android.os.Process.is64Bit() ? "64" : "32"));
+
         // 模块自身进程：self-hook 作为"已激活"标志
         if (SELF.equals(lpparam.packageName)) {
             XposedHelpers.findAndHookMethod(

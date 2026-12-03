@@ -22,12 +22,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK & build-tools
+      - name: Show preinstalled Android SDK
         run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls "$ANDROID_HOME" || true
+          ls "$ANDROID_HOME/ndk" || true
+          ls "$ANDROID_HOME/build-tools" || true
+          ls "$ANDROID_HOME/platforms" || true
+
+      - name: Install missing SDK components
+        run: |
+          SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)
+          echo "sdkmanager=$SDKM"
+          if [ -z "$SDKM" ]; then echo 'no sdkmanager, abort'; exit 1; fi
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          yes | "$SDKM" --install "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" 2>&1 | tail -20
+          echo '--- ndk check ---'
+          ls "$ANDROID_HOME/ndk" || true
 
       - name: Setup Gradle 8.6
         uses: gradle/actions/setup-gradle@v3
@@ -35,36 +47,32 @@ jobs:
           gradle-version: '8.6'
 
       - name: Build Release APK
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease --no-daemon --stacktrace || gradle assembleRelease --no-daemon --info
 
-      - name: Locate APK
+      - name: Locate and sign APK
         run: |
-          find . -name '*.apk' -type f 2>/dev/null | head -20
-          ls -la app/build/outputs/apk/release/ || true
-
-      - name: Sign APK
-        run: |
-          BT=$ANDROID_SDK_ROOT/build-tools/34.0.0
+          set -x
+          BT="$ANDROID_HOME/build-tools/34.0.0"
           mkdir -p out
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
-          echo "found: $APK"
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          echo "found APK: $APK"
+          if [ -z "$APK" ]; then echo 'NO APK PRODUCED'; find . -name '*.apk'; exit 1; fi
           cp "$APK" out/raw.apk
-          keytool -genkey -v -keystore dk.jks -storepass android -alias androiddebugkey             -keypass android -keyalg RSA -keysize 2048 -validity 10000             -dname 'CN=dy-capture,OU=dev,O=dev,L=c,S=s,C=CN' 2>/dev/null || true
-          $BT/zipalign -f -p 4 out/raw.apk out/aligned.apk
-          $BT/apksigner sign --ks dk.jks --ks-pass pass:android --key-pass pass:android             --out out/dy-capture-409.apk out/aligned.apk
-          $BT/apksigner verify --print-certs out/dy-capture-409.apk | head -5
+          keytool -genkey -v -keystore dk.jks -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=dy-capture,OU=dev,O=dev,L=c,S=s,C=CN' 2>/dev/null || true
+          "$BT/zipalign" -f -p 4 out/raw.apk out/aligned.apk
+          "$BT/apksigner" sign --ks dk.jks --ks-pass pass:android --key-pass pass:android --out out/dy-capture-409.apk out/aligned.apk
+          "$BT/apksigner" verify --print-certs out/dy-capture-409.apk | head -5
           ls -la out/
 
       - uses: actions/upload-artifact@v4
         with:
           name: dy-capture-409-apk
           path: dy-capture-409/out/dy-capture-409.apk
+          if-no-files-found: error
           retention-days: 30
 
-      - name: Upload logs on failure
+      - name: Dump gradle logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-logs
-          path: dy-capture-409/**/build/outputs/logs/**
-          retention-days: 7
+        run: |
+          find . -name '*.log' | head
+          cat app/build/outputs/logs/*.txt 2>/dev/null | tail -100 || true

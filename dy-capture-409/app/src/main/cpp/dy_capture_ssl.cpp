@@ -33,6 +33,31 @@
 #include <android/log.h>
 #include <jni.h>
 
+// ============================================================================
+// 架构分叉：只编 64 位实体逻辑
+//
+// 原因：
+//   抖音同时存在 64 位与 32 位进程。LSPosed 通过 assets/native_init 加载本 so 时，
+//   会按目标进程 abi 去 lib/<abi>/ 下找 libdycapture.so。如果 32 位目录缺失，
+//   整个模块在 32 位进程会被判定为加载失败。
+//
+//   simple_hook.h 是 AArch64 专用 inline hook（B / LDR / BL 硬编码编码），
+//   无法在 armeabi-v7a 下编译出有效实现。因此 32 位版本编成空壳：
+//   存在、可被 dlopen、JNI_OnLoad 正常返回，但不安装任何 hook。
+//
+//   抖音的四层证书校验链（libttboringssl / libttmverify / CustomVerify / 
+//   AndroidCertVerifyResult）实际都在 64 位主进程里执行，32 位空壳不影响功能。
+// ============================================================================
+#if !defined(__aarch64__)
+extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
+    __android_log_print(ANDROID_LOG_INFO, "dy-capture-ssl",
+                        "32-bit stub loaded (no-op by design, abi=%s)",
+                        (sizeof(void *) == 8 ? "64" : "32"));
+    return JNI_VERSION_1_6;
+}
+extern "C" jint JNI_OnLoad_stub_marker() { return 0; }
+#else  // ---------------- 以下为 arm64-v8a 实体实现 ----------------
+
 #include "simple_hook.h"
 #include "xposed_native_api.h"
 
@@ -223,17 +248,41 @@ bool TryHookProps() {
     return done;
 }
 
+// 轮询策略：
+//   目标 so 由抖音动态加载，必须重试等待。但结构性失败（指令编码不支持、
+//   目标已被其他 hook 框架占用）重试再多次也不会变，必须及时止损：
+//   否则单进程会刷出上千条同样日志，反而把真正有用的信息挤爆缓冲区。
 void *PollThread(void *) {
     bool s1 = false, s2 = false, s3 = false;
+    int  hard_fail = 0;          // 连续“原因不变”的失败轮次
+    const int kHardFailLimit = 20;  // 2 秒无进展即放弃该目标
+
     for (int i = 0; i < 1200; ++i) {   // 最长 120 秒
+        bool p1 = s1, p2 = s2, p3 = s3;
         if (!s1) s1 = TryHookBoringssl();
         if (!s2) s2 = TryHookTtmVerify();
         if (!s3) s3 = TryHookProps();
+
         if (s1 && s2 && s3) {
             LOGI("ALL NATIVE HOOKS READY (ssl=%d ttm=%d prop=%d)", s1, s2, s3);
             return nullptr;
         }
-        usleep(100 * 1000);
+
+        // 只有本轮有任何一个目标从“失败”变“成功”才继续高频轮询
+        bool progressed = (s1 != p1) || (s2 != p2) || (s3 != p3);
+        if (progressed) {
+            hard_fail = 0;
+        } else {
+            if (++hard_fail >= kHardFailLimit) {
+                LOGW("poll give up after %d stalled rounds: ssl=%d ttm=%d prop=%d"
+                     " (further retry is pointless, reason is structural)",
+                     hard_fail, s1, s2, s3);
+                return nullptr;
+            }
+        }
+
+        // 前期密集等待（so 通常 3~10 秒内加载完），后期降频，减少无效唤醒
+        usleep(i < 100 ? 100 * 1000 : 500 * 1000);
     }
     LOGW("poll timeout: ssl=%d ttm=%d prop=%d", s1, s2, s3);
     return nullptr;
@@ -268,3 +317,5 @@ NativeOnModuleLoaded native_init(const NativeAPIEntries *) {
     StartInitAsync();
     return nullptr;
 }
+
+#endif  // __aarch64__ —— 32 位空壳分支到此结束

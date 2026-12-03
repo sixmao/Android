@@ -1,14 +1,8 @@
-// 顶层 build script
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath("com.android.tools.build:gradle:8.3.0")
-    }
+// 顶层 build script —— 用 plugins DSL，避免 buildscript classpath 解析失败
+plugins {
+    id("com.android.application") version "8.2.1" apply false
 }
 
-tasks.register("clean", Delete::class) {
+tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

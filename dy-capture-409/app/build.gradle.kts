@@ -5,7 +5,6 @@ plugins {
 android {
     namespace = "com.payment.song.capturedebug"
     compileSdk = 34
-    ndkVersion = "26.1.10909125"
 
     defaultConfig {
         applicationId = "com.payment.song.capturedebug"
@@ -36,7 +35,6 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
         }
     }
 
@@ -44,15 +42,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-
-    packaging {
-        jniLibs {
-            useLegacyPackaging = false
-        }
-    }
 }
 
 dependencies {
-    // 仅编译期；运行时由 LSPosed 提供真实实现
-    compileOnly("de.robv.android.xposed:api:82")
+    // 本地 jar（api.xposed.info 官方 api-82），避免远程仓库缺失导致构建失败
+    compileOnly(files("libs/XposedBridgeAPI-82.jar"))
 }

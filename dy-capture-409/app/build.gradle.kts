@@ -14,7 +14,9 @@ android {
         versionName = "1.0-409"
 
         ndk {
-            abiFilters += listOf("arm64-v8a")
+            // 抖音同时存在 64 位与 32 位进程，LSPosed 注入 32 位进程时会按 abi 查找
+            // 对应目录下的 libdycapture.so，缺失会直接跳过整个模块。两套都编。
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
 
         externalNativeBuild {
